@@ -1,91 +1,114 @@
 // file: app/productos/[slug]/page.tsx
 import Link from "next/link";
-import Product3DViewer from "@/components/Product3DViewer";
-import type { Product } from "@/lib/types";
 import { getProductBySlug } from "@/data/products";
 
-interface PageProps {
-  params: { slug: string };
-}
+// En Next 16, params es un Promise y hay que hacer await
+export default async function ProductDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
 
-export default function ProductDetailPage({ params }: PageProps) {
-  const product = getProductBySlug(params.slug) as Product | undefined;
+  const product = getProductBySlug(slug);
 
   if (!product) {
     return (
-      <section className="space-y-4">
-        <p className="text-sm text-red-500">
-          Producto no encontrado. Verifica la URL o vuelve al catálogo.
-        </p>
-        <Link
-          href="/productos"
-          className="text-sm text-[--color-primary] underline"
-        >
-          ← Volver a productos
-        </Link>
+      <section className="pt-10 pb-10">
+        <div className="space-y-4">
+          <h1 className="text-xl font-semibold text-red-600">
+            Producto no encontrado
+          </h1>
+          <p className="text-sm text-slate-600">
+            Verifica la URL o vuelve al catálogo.
+          </p>
+          <Link
+            href="/productos"
+            className="text-sm text-[--color-primary] underline"
+          >
+            ← Volver a productos
+          </Link>
+        </div>
       </section>
     );
   }
 
+  const image = product.image_url ?? null;
+
   return (
-    <section className="space-y-6">
+    <section className="pt-6 pb-10 space-y-6">
       <Link
         href="/productos"
         className="text-xs text-[--color-primary] underline"
       >
-        ← Volver a productos
+        ← Volver al catálogo
       </Link>
 
-      <div className="grid gap-6 md:grid-cols-2 items-start">
-        {/* Información del producto */}
-        <div className="space-y-3">
-          <h1 className="text-2xl font-bold text-slate-900">{product.name}</h1>
+      <div className="grid gap-8 md:grid-cols-[1.1fr,0.9fr]">
+        {/* Imagen grande */}
+        <div className="border rounded-2xl bg-white shadow-sm overflow-hidden">
+          <div className="relative h-72 w-full bg-slate-100">
+            {image ? (
+              <img
+                src={image}
+                alt={product.name}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <div className="h-full w-full flex items-center justify-center text-sm text-slate-400">
+                Sin imagen
+              </div>
+            )}
+          </div>
+        </div>
 
-          <div className="flex flex-wrap gap-2 text-[11px]">
+        {/* Información */}
+        <div className="space-y-4">
+          <div className="space-y-1">
+            <h1 className="text-2xl font-bold text-[--color-dark]">
+              {product.name}
+            </h1>
             {product.category && (
-              <span className="inline-flex px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+              <p className="text-xs uppercase tracking-wide text-slate-500">
                 {product.category}
-              </span>
-            )}
-            {product.color && (
-              <span className="inline-flex px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
-                Color: {product.color}
-              </span>
-            )}
-            {product.stem_length && (
-              <span className="inline-flex px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
-                Longitud: {product.stem_length}
-              </span>
+              </p>
             )}
           </div>
 
-          {product.description && (
-            <p className="text-sm text-slate-700 whitespace-pre-line">
-              {product.description}
+          <p className="text-sm text-slate-700">{product.description}</p>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+            {product.color && (
+              <div className="rounded-xl border bg-white px-3 py-2">
+                <p className="text-xs text-slate-500">Color</p>
+                <p className="font-medium text-slate-800">{product.color}</p>
+              </div>
+            )}
+            {product.stem_length && (
+              <div className="rounded-xl border bg-white px-3 py-2">
+                <p className="text-xs text-slate-500">Longitud de tallo</p>
+                <p className="font-medium text-slate-800">
+                  {product.stem_length}
+                </p>
+              </div>
+            )}
+            {product.pack && (
+              <div className="rounded-xl border bg-white px-3 py-2">
+                <p className="text-xs text-slate-500">Presentación</p>
+                <p className="font-medium text-slate-800">{product.pack}</p>
+              </div>
+            )}
+          </div>
+
+          <div className="rounded-xl border border-dashed bg-[--color-primary-soft] px-4 py-3 text-xs text-[--color-dark] space-y-1">
+            <p className="font-semibold">Nota para clientes mayoristas</p>
+            <p>
+              Este catálogo es demostrativo. Más adelante aquí podremos agregar
+              precios FOB/CIF, disponibilidad por semana y un botón para enviar
+              solicitudes de cotización o pedidos directamente al equipo
+              comercial.
             </p>
-          )}
-
-          {product.pack && (
-            <p className="text-xs text-slate-600">
-              <span className="font-semibold">Presentación: </span>
-              {product.pack}
-            </p>
-          )}
-
-          <p className="text-xs text-slate-500">
-            Esta ficha está pensada para clientes mayoristas y compradores
-            internacionales. Más adelante aquí se pueden añadir precios,
-            disponibilidad por semana, certificados y condiciones comerciales.
-          </p>
-        </div>
-
-        {/* Área visual (por ahora placeholder 3D / imagen) */}
-        <div className="space-y-3">
-          <Product3DViewer />
-          <p className="text-xs text-slate-500">
-            En esta zona se integrará la vista 3D del bouquet o empaque del
-            producto, similar a un marketplace de alto nivel.
-          </p>
+          </div>
         </div>
       </div>
     </section>
