@@ -1,0 +1,50 @@
+/* file: app/globals.css */
+
+@import "tailwindcss";
+
+/* Paleta inspirada en la web oficial de Tucán Flowers */
+:root {
+  --color-primary: #0a6154;        /* Verde profundo corporativo */
+  --color-primary-soft: #e7f3f0;   /* Verde muy claro de fondo */
+  --color-accent: #f5b400;         /* Amarillo/dorado tipo pico de tucán */
+  --color-accent-soft: #fff6d6;    /* Amarillo suave para fondos */
+  --color-dark: #042f2a;           /* Verde casi negro para textos fuertes */
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  padding: 0;
+  margin: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  background-color: #f4f7f8;
+  color: #0f172a;
+}
+
+/* Franja superior sutil en todo el sitio */
+body {
+  min-height: 100vh;
+}
+
+/* Links por defecto con acento verde */
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: none;
+}
+
+/* Utilidad opcional para chips/badges */
+.badge-soft {
+  @apply inline-flex items-center rounded-full px-2 py-0.5 text-[11px];
+  background-color: var(--color-primary-soft);
+  color: var(--color-dark);
+}
